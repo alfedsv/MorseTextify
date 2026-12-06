@@ -8,7 +8,7 @@
 import Foundation
 
 final class MorseViewModel {
-    // MARK: - Колбэки (вместо Combine)
+    // MARK: - Колбэки
 
     var onFullTextUpdate: ((String) -> Void)?
     var onMorseCodeUpdate: ((String) -> Void)?

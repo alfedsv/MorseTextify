@@ -11,7 +11,25 @@ final class ViewController: UIViewController {
     private let viewModel = MorseViewModel()
     private var currentHighlight: Int?
 
+    // Светлая бумага — тёмные иконки в статус-баре
+    override var preferredStatusBarStyle: UIStatusBarStyle { .darkContent }
+
     // MARK: - UI
+
+    private let helpButton: UIButton = {
+        let b = UIButton(type: .system)
+        b.setTitle("?", for: .normal)
+        b.titleLabel?.font = Theme.bodyBold(18)
+        b.setTitleColor(Theme.accent, for: .normal)
+        b.layer.borderWidth = 1
+        b.layer.borderColor = Theme.border.cgColor
+        b.layer.cornerRadius = 15
+        b.backgroundColor = Theme.paperInset
+        b.translatesAutoresizingMaskIntoConstraints = false
+        b.accessibilityLabel = String(localized: "help_button_accessibility",
+                                      comment: "Accessibility label for the '?' button")
+        return b
+    }()
 
     private let fullTextView: UITextView = {
         let tv = UITextView()
@@ -28,17 +46,20 @@ final class ViewController: UIViewController {
 
     private let morseCodeLabel: UILabel = {
         let label = UILabel()
-        label.font = .monospacedSystemFont(ofSize: 36, weight: .bold)
+        label.font = Theme.morse(36)
         label.textAlignment = .center
-        label.textColor = .systemBlue
+        label.textColor = Theme.accent
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
 
     private let inputTextView: UITextView = {
         let tv = UITextView()
-        tv.font = .systemFont(ofSize: 20)
-        tv.layer.borderColor = UIColor.systemGray4.cgColor
+        tv.font = Theme.body(20)
+        tv.textColor = Theme.ink
+        tv.tintColor = Theme.accent
+        tv.backgroundColor = Theme.paperInset
+        tv.layer.borderColor = Theme.border.cgColor
         tv.layer.borderWidth = 1
         tv.layer.cornerRadius = 8
         tv.textContainerInset = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
@@ -52,18 +73,18 @@ final class ViewController: UIViewController {
 
     private let placeholderLabel: UILabel = {
         let label = UILabel()
-        label.text = "Введите текст"
-        label.font = .systemFont(ofSize: 20)
-        label.textColor = .placeholderText
+        label.text = String(localized: "input_placeholder")
+        label.font = Theme.body(20)
+        label.textColor = Theme.placeholder
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
 
-    private let rewindButton  = ViewController.makeButton("⏮️", size: 44)
-    private let prevButton    = ViewController.makeButton("⬅️", size: 44)
+    private let rewindButton    = ViewController.makeButton("⏮️", size: 44)
+    private let prevButton      = ViewController.makeButton("⬅️", size: 44)
     private let playPauseButton = ViewController.makeButton("▶️", size: 64)
-    private let nextButton    = ViewController.makeButton("➡️", size: 44)
-    private let resetButton   = ViewController.makeButton("⏹️", size: 44)
+    private let nextButton      = ViewController.makeButton("➡️", size: 44)
+    private let resetButton     = ViewController.makeButton("⏹️", size: 44)
 
     private var inputHeightConstraint: NSLayoutConstraint!
     private let inputMinHeight: CGFloat = 44
@@ -83,15 +104,11 @@ final class ViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = Theme.background
         setupUI()
         bindViewModel()
 
         inputTextView.delegate = self
-
-        let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
-        tap.cancelsTouchesInView = false
-        view.addGestureRecognizer(tap)
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -102,6 +119,7 @@ final class ViewController: UIViewController {
     // MARK: - UI
 
     private func setupUI() {
+        view.addSubview(helpButton)
         view.addSubview(fullTextView)
         view.addSubview(morseCodeLabel)
         view.addSubview(inputTextView)
@@ -120,7 +138,12 @@ final class ViewController: UIViewController {
         inputHeightConstraint = inputTextView.heightAnchor.constraint(equalToConstant: inputMinHeight)
 
         NSLayoutConstraint.activate([
-            fullTextView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
+            helpButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 6),
+            helpButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            helpButton.widthAnchor.constraint(equalToConstant: 30),
+            helpButton.heightAnchor.constraint(equalToConstant: 30),
+
+            fullTextView.topAnchor.constraint(equalTo: helpButton.bottomAnchor, constant: 6),
             fullTextView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             fullTextView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             fullTextView.bottomAnchor.constraint(equalTo: morseCodeLabel.topAnchor, constant: -16),
@@ -149,9 +172,10 @@ final class ViewController: UIViewController {
         playPauseButton.addTarget(self, action: #selector(playPauseTapped), for: .touchUpInside)
         nextButton.addTarget(self,      action: #selector(nextTapped),      for: .touchUpInside)
         resetButton.addTarget(self,     action: #selector(resetTapped),     for: .touchUpInside)
+        helpButton.addTarget(self,      action: #selector(helpTapped),      for: .touchUpInside)
     }
 
-    // MARK: - Привязка к ViewModel
+    // MARK: - Привязка
 
     private func bindViewModel() {
         viewModel.onFullTextUpdate = { [weak self] text in
@@ -194,8 +218,8 @@ final class ViewController: UIViewController {
         paragraph.alignment = .center
 
         let baseAttrs: [NSAttributedString.Key: Any] = [
-            .font: UIFont.systemFont(ofSize: 22, weight: .bold),
-            .foregroundColor: UIColor.label,
+            .font: Theme.bodyBold(22),
+            .foregroundColor: Theme.ink,
             .paragraphStyle: paragraph
         ]
         let attributed = NSMutableAttributedString(string: text, attributes: baseAttrs)
@@ -203,8 +227,8 @@ final class ViewController: UIViewController {
         if let index = highlight, index >= 0, index < text.count {
             let range = NSRange(location: index, length: 1)
             attributed.addAttributes([
-                .backgroundColor: UIColor.systemYellow,
-                .foregroundColor: UIColor.black
+                .backgroundColor: Theme.highlight,
+                .foregroundColor: Theme.ink
             ], range: range)
         }
 
@@ -228,12 +252,22 @@ final class ViewController: UIViewController {
         guard !viewModel.inputText.isEmpty else { return }
 
         let alert = UIAlertController(
-            title: "Очистить всё?",
-            message: "Введённый текст и позиция будут удалены.",
+            title: String(localized: "alert_clear_title",
+                          comment: "Title of the clear-confirmation alert"),
+            message: String(localized: "alert_clear_message",
+                            comment: "Message of the clear-confirmation alert"),
             preferredStyle: .alert
         )
-        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel))
-        alert.addAction(UIAlertAction(title: "Очистить", style: .destructive) { [weak self] _ in
+        alert.addAction(UIAlertAction(
+            title: String(localized: "alert_cancel",
+                          comment: "Cancel button in the clear-confirmation alert"),
+            style: .cancel
+        ))
+        alert.addAction(UIAlertAction(
+            title: String(localized: "alert_clear_confirm",
+                          comment: "Destructive button in the clear-confirmation alert"),
+            style: .destructive
+        ) { [weak self] _ in
             guard let self = self else { return }
             self.viewModel.reset()
             self.currentHighlight = nil
@@ -244,10 +278,10 @@ final class ViewController: UIViewController {
         present(alert, animated: true)
     }
 
-    @objc private func handleTap(_ gesture: UITapGestureRecognizer) {
-        let point = gesture.location(in: view)
-        if inputTextView.frame.contains(point) { return }
-        view.endEditing(true)
+    @objc private func helpTapped() {
+        let helpVC = HelpViewController()
+        let nav = UINavigationController(rootViewController: helpVC)
+        present(nav, animated: true)
     }
 
     // MARK: - Автовысота поля ввода
@@ -276,7 +310,6 @@ extension ViewController: UITextViewDelegate {
         placeholderLabel.isHidden = !textView.text.isEmpty
     }
 
-    // Return закрывает клавиатуру вместо переноса строки
     func textView(_ textView: UITextView,
                   shouldChangeTextIn range: NSRange,
                   replacementText text: String) -> Bool {

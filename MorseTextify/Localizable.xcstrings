@@ -1,0 +1,300 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "alert_cancel" : {
+      "comment" : "Cancel button in the clear-confirmation alert",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмена"
+          }
+        }
+      }
+    },
+    "alert_clear_confirm" : {
+      "comment" : "Destructive button in the clear-confirmation alert",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить"
+          }
+        }
+      }
+    },
+    "alert_clear_message" : {
+      "comment" : "Message of the clear-confirmation alert",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entered text and position will be deleted."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введённый текст и позиция будут удалены."
+          }
+        }
+      }
+    },
+    "alert_clear_title" : {
+      "comment" : "Title of the clear-confirmation alert",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear everything?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить всё?"
+          }
+        }
+      }
+    },
+    "help_button_accessibility" : {
+      "comment" : "Accessibility label for the '?' button",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Справка"
+          }
+        }
+      }
+    },
+    "help_description" : {
+      "comment" : "Introductory paragraph about Morse code",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morse code is a method of encoding letters, digits, and punctuation marks as sequences of short (dots) and long (dashes) signals. Each character has its own unique sequence. When transmitting, pauses are used: short — between elements of one character, longer — between characters, and the longest — between words. The code was developed by Samuel Morse in 1838 and was long used in telegraphy and radio communication."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Азбука Морзе — способ кодирования букв, цифр и знаков препинания последовательностью коротких (точек) и длинных (тире) сигналов. Каждый символ имеет свою уникальную последовательность. При передаче используются паузы: короткие — между элементами одного символа, длинные — между символами, самые длинные — между словами. Код был разработан Сэмюэлем Морзе в 1838 году и долго применялся в телеграфии и радиосвязи."
+          }
+        }
+      }
+    },
+    "help_section_cyrillic" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Russian letters"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Русские буквы"
+          }
+        }
+      }
+    },
+    "help_section_digits" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digits"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цифры"
+          }
+        }
+      }
+    },
+    "help_section_latin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latin letters"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Латинские буквы"
+          }
+        }
+      }
+    },
+    "help_section_punctuation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punctuation"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знаки препинания"
+          }
+        }
+      }
+    },
+    "help_section_timing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timing"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тайминги"
+          }
+        }
+      }
+    },
+    "help_timing_chars" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause between characters = 3 units"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пауза между символами = 3 единицы"
+          }
+        }
+      }
+    },
+    "help_timing_dash" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dash = 3 units"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тире = 3 единицы"
+          }
+        }
+      }
+    },
+    "help_timing_dot" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dot = 1 unit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Точка = 1 единица"
+          }
+        }
+      }
+    },
+    "help_timing_elements" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause between elements of a character = 1 unit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пауза между элементами символа = 1 единица"
+          }
+        }
+      }
+    },
+    "help_timing_words" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause between words = 7 units"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пауза между словами = 7 единиц"
+          }
+        }
+      }
+    },
+    "help_title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morse Code"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Азбука Морзе"
+          }
+        }
+      }
+    },
+    "input_placeholder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter text"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите текст"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
