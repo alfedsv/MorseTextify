@@ -8,13 +8,15 @@
 import AVFoundation
 
 final class MorseAudioService {
-
     private let audioEngine = AVAudioEngine()
     private let playerNode = AVAudioPlayerNode()
     private let sampleRate: Double = 44_100
-    private let frequency: Double = 800.0   // стандартная частота для морзе
+    private let frequency: Double = 800.0
     private let amplitude: Float = 0.5
     private var isReady = false
+
+    /// Отключение звука внутри приложения (пользовательская кнопка 🔇)
+    var isMuted: Bool = false
 
     init() {
         setupAudioSession()
@@ -23,7 +25,7 @@ final class MorseAudioService {
 
     private func setupAudioSession() {
         do {
-            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
+            try AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default)
             try AVAudioSession.sharedInstance().setActive(true)
         } catch {
             print("Audio session error: \(error)")
@@ -42,9 +44,10 @@ final class MorseAudioService {
         }
     }
 
-    /// Проигрывает тон заданной длительности.
     func playTone(duration: TimeInterval) {
-        guard isReady else { return }
+        // Если внутри приложения включён mute — тихо выходим
+        guard isReady, !isMuted else { return }
+
         let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
         let frameCount = AVAudioFrameCount(sampleRate * duration)
         guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount) else { return }
@@ -64,7 +67,6 @@ final class MorseAudioService {
 
     func stop() {
         playerNode.stop()
-        // После stop() плеер нужно снова запустить при следующем playTone
         if isReady {
             playerNode.play()
         }

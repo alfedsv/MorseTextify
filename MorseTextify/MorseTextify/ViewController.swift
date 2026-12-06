@@ -8,13 +8,30 @@
 import UIKit
 
 final class ViewController: UIViewController {
+
     private let viewModel = MorseViewModel()
     private var currentHighlight: Int?
 
-    // Светлая бумага — тёмные иконки в статус-баре
     override var preferredStatusBarStyle: UIStatusBarStyle { .darkContent }
 
+    private let symbolConfig = UIImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
+
     // MARK: - UI
+
+    private lazy var muteButton: UIButton = {
+        let b = UIButton(type: .system)
+        b.setImage(UIImage(systemName: "speaker.wave.2.fill", withConfiguration: symbolConfig),
+                   for: .normal)
+        b.tintColor = Theme.accent
+        b.backgroundColor = Theme.paperInset
+        b.layer.borderWidth = 1
+        b.layer.borderColor = Theme.border.cgColor
+        b.layer.cornerRadius = 15
+        b.translatesAutoresizingMaskIntoConstraints = false
+        b.accessibilityLabel = String(localized: "mute_button_mute",
+                                      comment: "Accessibility label for mute button when sound is on")
+        return b
+    }()
 
     private let helpButton: UIButton = {
         let b = UIButton(type: .system)
@@ -119,6 +136,7 @@ final class ViewController: UIViewController {
     // MARK: - UI
 
     private func setupUI() {
+        view.addSubview(muteButton)
         view.addSubview(helpButton)
         view.addSubview(fullTextView)
         view.addSubview(morseCodeLabel)
@@ -138,6 +156,11 @@ final class ViewController: UIViewController {
         inputHeightConstraint = inputTextView.heightAnchor.constraint(equalToConstant: inputMinHeight)
 
         NSLayoutConstraint.activate([
+            muteButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 6),
+            muteButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            muteButton.widthAnchor.constraint(equalToConstant: 30),
+            muteButton.heightAnchor.constraint(equalToConstant: 30),
+
             helpButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 6),
             helpButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             helpButton.widthAnchor.constraint(equalToConstant: 30),
@@ -173,6 +196,7 @@ final class ViewController: UIViewController {
         nextButton.addTarget(self,      action: #selector(nextTapped),      for: .touchUpInside)
         resetButton.addTarget(self,     action: #selector(resetTapped),     for: .touchUpInside)
         helpButton.addTarget(self,      action: #selector(helpTapped),      for: .touchUpInside)
+        muteButton.addTarget(self,      action: #selector(muteTapped),      for: .touchUpInside)
     }
 
     // MARK: - Привязка
@@ -206,8 +230,18 @@ final class ViewController: UIViewController {
             self.playPauseButton.alpha = state.hasText   ? 1 : dim
             self.resetButton.alpha     = state.hasText   ? 1 : dim
 
-            self.inputTextView.isEditable   = !state.isPlayAllMode
-            self.inputTextView.isSelectable = !state.isPlayAllMode
+            // ВАЖНО: не трогаем isEditable/isSelectable — иначе клавиатура скрывается.
+
+            let iconName = state.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill"
+            self.muteButton.setImage(
+                UIImage(systemName: iconName, withConfiguration: self.symbolConfig),
+                for: .normal
+            )
+            self.muteButton.accessibilityLabel = state.isMuted
+                ? String(localized: "mute_button_unmute",
+                         comment: "Accessibility label for mute button when sound is off")
+                : String(localized: "mute_button_mute",
+                         comment: "Accessibility label for mute button when sound is on")
         }
     }
 
@@ -241,12 +275,13 @@ final class ViewController: UIViewController {
         }
     }
 
-    // MARK: - Действия кнопок
+    // MARK: - Действия
 
     @objc private func rewindTapped()    { viewModel.rewind() }
     @objc private func prevTapped()      { viewModel.prevChar() }
     @objc private func playPauseTapped() { viewModel.togglePlayPause() }
     @objc private func nextTapped()      { viewModel.nextChar() }
+    @objc private func muteTapped()      { viewModel.toggleMute() }
 
     @objc private func resetTapped() {
         guard !viewModel.inputText.isEmpty else { return }
@@ -284,7 +319,7 @@ final class ViewController: UIViewController {
         present(nav, animated: true)
     }
 
-    // MARK: - Автовысота поля ввода
+    // MARK: - Автовысота
 
     private func updateInputHeight() {
         let size = inputTextView.sizeThatFits(
@@ -313,10 +348,33 @@ extension ViewController: UITextViewDelegate {
     func textView(_ textView: UITextView,
                   shouldChangeTextIn range: NSRange,
                   replacementText text: String) -> Bool {
+        guard textView == inputTextView else { return true }
+
+        // Return закрывает клавиатуру (единственный способ её спрятать)
         if text == "\n" {
             textView.resignFirstResponder()
             return false
         }
+
+        // Во время «проиграть всё» ввод блокируется — но клавиатура остаётся открытой
+        if viewModel.isPlayingAllMode {
+            return false
+        }
+
+        // Вычисляем текст, который получится после вставки
+        let current = textView.text as NSString
+        let proposed = current.replacingCharacters(in: range, with: text)
+
+        // Запрет ведущих пробелов
+        if proposed.hasPrefix(" ") {
+            return false
+        }
+
+        // Запрет более двух пробелов подряд
+        if proposed.contains("   ") {
+            return false
+        }
+
         return true
     }
 }

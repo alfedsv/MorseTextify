@@ -8,6 +8,7 @@
 import Foundation
 
 final class MorseViewModel {
+
     // MARK: - Колбэки
 
     var onFullTextUpdate: ((String) -> Void)?
@@ -16,12 +17,13 @@ final class MorseViewModel {
     var onStateUpdate: ((MorseUIState) -> Void)?
 
     struct MorseUIState {
-        let isPlaying: Bool        // ▶️/⏸️ иконка
-        let isPlayAllMode: Bool    // блокировка ввода (только при проигрывании всего)
-        let canRewind: Bool        // ⏮️
-        let canPrev: Bool          // ⬅️
-        let canNext: Bool          // ➡️
-        let hasText: Bool          // ⏹️ и ▶️ доступны
+        let isPlaying: Bool
+        let isPlayAllMode: Bool
+        let canRewind: Bool
+        let canPrev: Bool
+        let canNext: Bool
+        let hasText: Bool
+        let isMuted: Bool
     }
 
     // MARK: - Состояние
@@ -46,16 +48,19 @@ final class MorseViewModel {
         return isPlayingChar || isPlayingAll || !inputQueue.isEmpty
     }
 
+    /// Публичное свойство для ViewController — без побочных эффектов
+    var isPlayingAllMode: Bool { isPlayingAll }
+    var isMuted: Bool { audioService.isMuted }
+
     init() {
         interElementGap   = unitDuration * 1
         interCharacterGap = unitDuration * 3
         interWordGap      = unitDuration * 7
     }
 
-    // Публичный метод, чтобы ViewController мог забрать стартовое состояние
     func refreshState() { pushState() }
 
-    // MARK: - Ввод текста
+    // MARK: - Ввод
 
     func updateInput(_ text: String) {
         let oldChars = Array(inputText)
@@ -65,7 +70,6 @@ final class MorseViewModel {
 
         if oldChars == newChars { return }
 
-        // Поиск общего префикса и суффикса, чтобы найти реальную вставку/удаление
         var prefix = 0
         while prefix < min(oldChars.count, newChars.count),
               oldChars[prefix] == newChars[prefix] { prefix += 1 }
@@ -80,7 +84,6 @@ final class MorseViewModel {
         let inserted = Array(newChars[prefix..<(newChars.count - suffix)])
 
         if inserted.isEmpty && removedCount > 0 {
-            // Только удаление
             if let idx = currentIndex, idx >= newChars.count {
                 currentIndex = newChars.isEmpty ? nil : newChars.count - 1
             }
@@ -90,15 +93,8 @@ final class MorseViewModel {
             return
         }
 
-        if isPlayingAll {
-            // Во время «проиграть всё» редактирование блокируется на уровне ViewController,
-            // но на всякий случай игнорируем.
-            return
-        }
+        if isPlayingAll { return }
 
-        // Если сейчас тишина — переносим currentIndex на свежевведённый символ.
-        // Если идёт проигрывание ввода — currentIndex двигается вместе со звуком,
-        // а не «прыгает» на только что набранный символ.
         let wasActive = isActive
         if !wasActive && !inserted.isEmpty {
             currentIndex = prefix + inserted.count - 1
@@ -154,6 +150,15 @@ final class MorseViewModel {
         pushState()
     }
 
+    func toggleMute() {
+        audioService.isMuted.toggle()
+        if audioService.isMuted && isActive {
+            pause()
+        } else {
+            pushState()
+        }
+    }
+
     func reset() {
         pause()
         inputText = ""
@@ -164,7 +169,7 @@ final class MorseViewModel {
         pushState()
     }
 
-    // MARK: - Проигрывание всего с текущей позиции
+    // MARK: - Проигрывание
 
     private func playFromCurrent() {
         let startIdx: Int
@@ -193,8 +198,6 @@ final class MorseViewModel {
         pushState()
         processAllQueue()
     }
-
-    // MARK: - Очередь ввода (по мере печатания)
 
     private func processInputQueue() {
         guard !isPlayingChar, !isPlayingAll else { return }
@@ -228,8 +231,6 @@ final class MorseViewModel {
         }
         pushState()
     }
-
-    // MARK: - Очередь «проиграть всё»
 
     private func processAllQueue() {
         guard !isPlayingChar, isPlayingAll else { return }
@@ -271,8 +272,6 @@ final class MorseViewModel {
         }
     }
 
-    // MARK: - Звук
-
     private func playMorseSequence(_ morse: String, completion: (() -> Void)? = nil) {
         let gen = playbackGeneration
         var elements = Array(morse)
@@ -313,7 +312,8 @@ final class MorseViewModel {
             canRewind: idx > 0,
             canPrev: !playing && idx > 0,
             canNext: !playing && hasText && idx < inputText.count - 1,
-            hasText: hasText
+            hasText: hasText,
+            isMuted: audioService.isMuted
         ))
     }
 }

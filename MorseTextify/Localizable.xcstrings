@@ -294,6 +294,12 @@
           }
         }
       }
+    },
+    "mute_button_mute" : {
+      "comment" : "Accessibility label for mute button when sound is on"
+    },
+    "mute_button_unmute" : {
+      "comment" : "Accessibility label for mute button when sound is off"
     }
   },
   "version" : "1.0"
