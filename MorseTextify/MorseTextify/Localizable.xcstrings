@@ -296,10 +296,38 @@
       }
     },
     "mute_button_mute" : {
-      "comment" : "Accessibility label for mute button when sound is on"
+      "comment" : "Accessibility label for mute button when sound is on",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mute"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключить звук"
+          }
+        }
+      }
     },
     "mute_button_unmute" : {
-      "comment" : "Accessibility label for mute button when sound is off"
+      "comment" : "Accessibility label for mute button when sound is off",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unmute"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить звук"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
